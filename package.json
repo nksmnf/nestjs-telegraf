@@ -33,10 +33,13 @@
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.json",
     "precommit": "lint-staged",
-    "prepublish:npm": "npm run build",
+    "prepack": "npm run build",
     "publish:npm": "npm publish --access public",
     "lint": "eslint lib test",
     "test": "rm -rf test-build && tsc -p tsconfig.test.json && node --test test-build/test/telegraf.module.spec.js",
