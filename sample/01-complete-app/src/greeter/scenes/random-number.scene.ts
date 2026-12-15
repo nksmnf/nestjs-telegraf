@@ -1,4 +1,4 @@
-import { Scene, SceneEnter, SceneLeave, Command } from 'nestjs-telegraf';
+import { Command, Ctx, Scene, SceneEnter, SceneLeave } from 'nestjs-telegraf';
 import { HELLO_SCENE_ID } from '../../app.constants';
 import { Context } from '../../interfaces/context.interface';
 
@@ -23,7 +23,7 @@ export class RandomNumberScene {
   }
 
   @Command('leave')
-  async onLeaveCommand(ctx: Context): Promise<void> {
+  async onLeaveCommand(@Ctx() ctx: Context): Promise<void> {
     await ctx.scene.leave();
   }
 }
