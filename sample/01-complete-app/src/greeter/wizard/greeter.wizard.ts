@@ -1,13 +1,17 @@
 import { Ctx, Message, On, Wizard, WizardStep } from 'nestjs-telegraf';
 import { WIZARD_SCENE_ID } from '../../app.constants';
-import { WizardContext } from 'telegraf/typings/scenes';
+import { Scenes } from 'telegraf';
+
+type WizardContext = Scenes.WizardContext & {
+  wizard: { state: { name?: string } };
+};
 
 @Wizard(WIZARD_SCENE_ID)
 export class GreeterWizard {
   @WizardStep(1)
   async onSceneEnter(@Ctx() ctx: WizardContext): Promise<string> {
     console.log('Enter to scene');
-    await ctx.wizard.next();
+    ctx.wizard.next();
     return 'Welcome to wizard scene ✋ Send me your name';
   }
 
@@ -17,20 +21,20 @@ export class GreeterWizard {
     @Ctx() ctx: WizardContext,
     @Message() msg: { text: string },
   ): Promise<string> {
-    console.log('Enter to step 1');
-    ctx.wizard.state['name'] = msg.text;
-    await ctx.wizard.next();
+    console.log('Enter to step 2');
+    ctx.wizard.state.name = msg.text;
+    ctx.wizard.next();
     return 'Send me where are you from';
   }
 
   @On('text')
   @WizardStep(3)
   async onLocation(
-    @Ctx() ctx: WizardContext & { wizard: { state: { name: string } } },
+    @Ctx() ctx: WizardContext,
     @Message() msg: { text: string },
   ): Promise<string> {
     console.log('Enter to step 3');
     await ctx.scene.leave();
-    return `Hello ${ctx.wizard.state.name} from ${msg.text}. I'm Greater bot from 127.0.0.1 👋`;
+    return `Hello ${ctx.wizard.state.name} from ${msg.text}. I'm Greeter bot from 127.0.0.1 👋`;
   }
 }

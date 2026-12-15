@@ -41,7 +41,7 @@
     "precommit": "lint-staged",
     "prepack": "npm run build",
     "publish:npm": "npm publish --access public",
-    "lint": "eslint lib test",
+    "lint": "eslint lib test sample/*/src",
     "test": "rm -rf test-build && tsc -p tsconfig.test.json && node --test test-build/test/telegraf.module.spec.js",
     "typedoc:build": "typedoc --tsconfig ./tsconfig.typedoc.json",
     "docs:dev": "vitepress dev",

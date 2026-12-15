@@ -8,13 +8,13 @@ import { GreeterBotName } from './app.constants';
 @Module({
   imports: [
     TelegrafModule.forRoot({
-      token: process.env.ECHO_BOT_TOKEN,
+      token: process.env.ECHO_BOT_TOKEN!,
       include: [EchoModule],
     }),
     TelegrafModule.forRootAsync({
       botName: GreeterBotName,
       useFactory: () => ({
-        token: process.env.GREETER_BOT_TOKEN,
+        token: process.env.GREETER_BOT_TOKEN!,
         middlewares: [sessionMiddleware],
         include: [GreeterModule],
       }),
