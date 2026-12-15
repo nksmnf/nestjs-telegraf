@@ -28,7 +28,7 @@ jobs:
       # vitepress build очищает outDir, поэтому typedoc кладём в dist/api после него
       - run: npx typedoc --tsconfig ./tsconfig.typedoc.json --out .vitepress/dist/api
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: .vitepress/dist
 
