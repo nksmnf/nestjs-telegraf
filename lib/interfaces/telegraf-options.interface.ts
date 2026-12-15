@@ -12,12 +12,13 @@ export interface TelegrafModuleOptions {
 
 export interface TelegrafOptionsFactory {
   createTelegrafOptions():
-    | Promise<TelegrafModuleOptions>
-    | TelegrafModuleOptions;
+    Promise<TelegrafModuleOptions> | TelegrafModuleOptions;
 }
 
-export interface TelegrafModuleAsyncOptions
-  extends Pick<ModuleMetadata, 'imports'> {
+export interface TelegrafModuleAsyncOptions extends Pick<
+  ModuleMetadata,
+  'imports'
+> {
   botName?: string;
   useExisting?: Type<TelegrafOptionsFactory>;
   useClass?: Type<TelegrafOptionsFactory>;
