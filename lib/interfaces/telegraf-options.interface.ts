@@ -1,4 +1,4 @@
-import { ModuleMetadata, Type } from '@nestjs/common/interfaces';
+import { ModuleMetadata, Type } from '@nestjs/common';
 import { Middleware, Telegraf } from 'telegraf';
 
 export interface TelegrafModuleOptions {

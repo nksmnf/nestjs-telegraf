@@ -117,7 +117,12 @@ export class TelegrafCoreModule implements OnApplicationShutdown {
 
   async onApplicationShutdown(): Promise<void> {
     const bot = this.moduleRef.get<any>(this.botName);
-    bot && (await bot.stop());
+    try {
+      await bot?.stop();
+    } catch (error) {
+      // Telegraf throws when the bot was never launched or has already stopped
+      if (error?.message !== 'Bot is not running!') throw error;
+    }
   }
 
   private static createAsyncProviders(
