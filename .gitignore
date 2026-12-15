@@ -11,7 +11,7 @@ npm-debug.log
 .DS_Store
 
 # tests
-/test
+/test-build
 /coverage
 /.nyc_output
 
