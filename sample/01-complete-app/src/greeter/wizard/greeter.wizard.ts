@@ -10,9 +10,8 @@ type WizardContext = Scenes.WizardContext & {
 export class GreeterWizard {
   @WizardStep(1)
   async onSceneEnter(@Ctx() ctx: WizardContext): Promise<string> {
-    console.log('Enter to scene');
     ctx.wizard.next();
-    return 'Welcome to wizard scene ✋ Send me your name';
+    return 'What is your name?';
   }
 
   @On('text')
@@ -21,10 +20,9 @@ export class GreeterWizard {
     @Ctx() ctx: WizardContext,
     @Message() msg: { text: string },
   ): Promise<string> {
-    console.log('Enter to step 2');
     ctx.wizard.state.name = msg.text;
     ctx.wizard.next();
-    return 'Send me where are you from';
+    return 'Where are you from?';
   }
 
   @On('text')
@@ -33,8 +31,7 @@ export class GreeterWizard {
     @Ctx() ctx: WizardContext,
     @Message() msg: { text: string },
   ): Promise<string> {
-    console.log('Enter to step 3');
     await ctx.scene.leave();
-    return `Hello ${ctx.wizard.state.name} from ${msg.text}. I'm Greeter bot from 127.0.0.1 👋`;
+    return `Hello ${ctx.wizard.state.name} from ${msg.text}`;
   }
 }

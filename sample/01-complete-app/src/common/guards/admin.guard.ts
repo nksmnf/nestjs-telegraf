@@ -4,15 +4,17 @@ import { Context } from '../../interfaces/context.interface';
 
 @Injectable()
 export class AdminGuard implements CanActivate {
-  private readonly ADMIN_IDS: number[] = [];
+  private readonly adminIds = (process.env.ADMIN_IDS ?? '')
+    .split(',')
+    .map(Number);
 
   canActivate(context: ExecutionContext): boolean {
     const ctx = TelegrafExecutionContext.create(context);
     const { from } = ctx.getContext<Context>();
 
-    const isAdmin = from !== undefined && this.ADMIN_IDS.includes(from.id);
+    const isAdmin = from !== undefined && this.adminIds.includes(from.id);
     if (!isAdmin) {
-      throw new TelegrafException('You are not admin 😡');
+      throw new TelegrafException('You are not an admin');
     }
 
     return true;

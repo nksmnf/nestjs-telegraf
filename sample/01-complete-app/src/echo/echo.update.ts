@@ -23,14 +23,14 @@ import { TelegrafExceptionFilter } from '../common/filters/telegraf-exception.fi
 export class EchoUpdate {
   constructor(
     @InjectBot(GreeterBotName)
-    private readonly bot: Telegraf<Context>,
+    private readonly greeterBot: Telegraf<Context>,
     private readonly echoService: EchoService,
   ) {}
 
   @Start()
   async onStart(): Promise<string> {
-    const me = await this.bot.telegram.getMe();
-    return `Hey, I'm ${me.first_name}`;
+    const me = await this.greeterBot.telegram.getMe();
+    return `I repeat your text backwards. My neighbour is @${me.username}`;
   }
 
   @Help()
@@ -41,7 +41,7 @@ export class EchoUpdate {
   @Command('admin')
   @UseGuards(AdminGuard)
   onAdminCommand(): string {
-    return 'Welcome judge';
+    return 'Welcome, admin';
   }
 
   @On('text')
