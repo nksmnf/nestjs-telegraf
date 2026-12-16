@@ -1,0 +1,147 @@
+:root {
+  --vp-c-brand-1: #1a69b8;
+  --vp-c-brand-2: #2b7fd3;
+  --vp-c-brand-3: #3d90e3;
+  --vp-c-brand-soft: rgba(61, 144, 227, 0.14);
+}
+
+.dark {
+  --vp-c-brand-1: #7db8f2;
+  --vp-c-brand-2: #3d90e3;
+  --vp-c-brand-3: #2b7fd3;
+  --vp-c-brand-soft: rgba(61, 144, 227, 0.16);
+}
+
+/* 80 characters fit without horizontal scrolling */
+.vp-doc div[class*='language-'] code {
+  font-size: 13px;
+}
+
+/* Names in the first column of tables stay on one line */
+@media (min-width: 640px) {
+  .vp-doc td:first-child code {
+    white-space: nowrap;
+  }
+}
+
+/* On phones tables use the full width of the screen, as code blocks do */
+@media (max-width: 639px) {
+  .vp-doc table {
+    margin: 20px -24px;
+    padding: 0 24px;
+    font-size: 13px;
+  }
+
+  .vp-doc th,
+  .vp-doc td {
+    padding: 6px 10px;
+  }
+}
+
+/* Numbered steps connected with a line */
+.vp-doc .steps > ol {
+  margin: 24px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.vp-doc .steps > ol > li {
+  position: relative;
+  margin: 0;
+  padding: 0 0 16px 44px;
+  counter-increment: step;
+}
+
+.vp-doc .steps > ol > li:last-child {
+  padding-bottom: 0;
+}
+
+.vp-doc .steps > ol > li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 28px;
+  text-align: center;
+}
+
+.vp-doc .steps > ol > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 32px;
+  bottom: 4px;
+  left: 13px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--vp-c-divider);
+}
+
+/* Chat with a bot: paragraphs are user messages, blockquotes are replies,
+   code in a blockquote is an inline button. On GitHub it stays plain Markdown. */
+.vp-doc .chat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0;
+  padding: 20px;
+  border-radius: 8px;
+  background: var(--vp-c-bg-alt);
+  font-size: 15px;
+}
+
+.vp-doc .chat > p,
+.vp-doc .chat > blockquote {
+  max-width: min(80%, 420px);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.vp-doc .chat > p {
+  align-self: flex-end;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--vp-c-brand-soft);
+}
+
+.vp-doc .chat > blockquote {
+  align-self: flex-start;
+  border-radius: 14px 14px 14px 4px;
+  background: var(--vp-c-bg-elv);
+  box-shadow: var(--vp-shadow-1);
+  color: var(--vp-c-text-1);
+}
+
+.vp-doc .chat > blockquote > p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: inherit;
+}
+
+.vp-doc .chat > blockquote > p + p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+
+.vp-doc .chat > blockquote code {
+  flex: 1;
+  padding: 6px 16px;
+  border-radius: 8px;
+  background: var(--vp-c-brand-soft);
+  font-family: var(--vp-font-family-base);
+  font-size: 14px;
+  text-align: center;
+  white-space: nowrap;
+}

@@ -1,68 +1,122 @@
 # Multiple bots
-In some cases, you may need to run multiple bots at the same time. This can also be achieved with this module. To work with multiple bots, first create the bots. In this case, bot naming becomes mandatory.
-```typescript
+
+Call `forRoot()` or `forRootAsync()` for each bot, with its name in `botName` and the modules with its handlers in `include`:
+
+::: code-group
+
+```typescript [src/app.module.ts] {12,15,21,24}
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TelegrafModule } from 'nestjs-telegraf';
+import { CatsModule } from './cats/cats.module.js';
+import { DogsModule } from './dogs/dogs.module.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot(),
     TelegrafModule.forRootAsync({
       imports: [ConfigModule],
-      botName: 'cat',  
+      botName: 'cat',
       useFactory: (configService: ConfigService) => ({
-        token: configService.get<string>('CAT_BOT_TOKEN'),
+        token: configService.getOrThrow<string>('CAT_BOT_TOKEN'),
+        include: [CatsModule],
       }),
       inject: [ConfigService],
     }),
     TelegrafModule.forRootAsync({
-      imports: [ConfigModule.forFeature(telegrafModuleConfig)],
-      botName: 'dog',  
-      useFactory: async (configService: ConfigService) => ({
-        token: configService.get<string>('DOG_BOT_TOKEN'),
+      imports: [ConfigModule],
+      botName: 'dog',
+      useFactory: (configService: ConfigService) => ({
+        token: configService.getOrThrow<string>('DOG_BOT_TOKEN'),
+        include: [DogsModule],
       }),
       inject: [ConfigService],
     }),
+    CatsModule,
+    DogsModule,
   ],
 })
 export class AppModule {}
 ```
 
-:::caution
-Please note that you shouldn't have multiple bots without a name, or with the same name, otherwise they will get overridden.
-:::
+```typescript [src/cats/cats.module.ts]
+import { Module } from '@nestjs/common';
+import { CatsUpdate } from './cats.update.js';
 
-You can also inject the `Bot` for a given bot:
-```typescript
-import { Injectable } from '@nestjs/common';
-import { InjectBot, Telegraf, Context } from 'nestjs-telegraf';
+@Module({
+  providers: [CatsUpdate],
+})
+export class CatsModule {}
+```
 
-@Injectable()
-export class EchoService {
-  constructor(@InjectBot('cat') private catBot: Telegraf<Context>) {}
+```typescript [src/cats/cats.update.ts]
+import { Start, Update } from 'nestjs-telegraf';
+
+@Update()
+export class CatsUpdate {
+  @Start()
+  start() {
+    return 'Meow!';
+  }
 }
 ```
-To inject a given `Bot` to a custom provider (for example, factory provider), use the `getBotToken()` function passing the name of the bot as an argument.
+
+:::
+
+::: warning Names must be different
+With equal names, or with no names at all, handlers and `@InjectBot()` work only with the last bot. The first one keeps polling but doesn't answer.
+:::
+
+## Handlers of each bot
+
+Without `include` the module looks for handlers in the whole application, and every bot starts answering the commands of the others. `include` limits the search to the listed modules and the ones they import.
+
+## Injecting a bot
+
+Pass the name to `@InjectBot()`:
+
+```typescript
+@Injectable()
+export class CatsService {
+  constructor(@InjectBot('cat') private readonly catBot: Telegraf) {}
+}
+```
+
+A factory provider needs `getBotToken()` instead of the decorator:
+
 ```typescript
 {
   provide: CatsService,
-  useFactory: (catBot: Telegraf<Context>) => {
-    return new CatsService(catBot);
-  },
+  useFactory: (catBot: Telegraf) => new CatsService(catBot),
   inject: [getBotToken('cat')],
 }
 ```
-Another useful feature of the `nestjs-telegraf` module is the ability to choose which modules should handle updates for each launched bot. By default, module searches for handlers throughout the whole app. To limit this scan to only a subset of modules, use the include property.
 
-```typescript
-TelegrafModule.forRootAsync({
-  imports: [ConfigModule],
-  botName: 'cat',  
-  useFactory: (configService: ConfigService) => ({
-    token: configService.get<string>('CAT_BOT_TOKEN'),
-    include: [CatsModule],  
-  }),
-  inject: [ConfigService],
-}),
+## All bots
+
+`@InjectAllBots()` injects a `Map` of all bots, so you can pick one at runtime:
+
+::: code-group
+
+```typescript [src/notifications.service.ts]
+import { Injectable } from '@nestjs/common';
+import { type AllBotsMap, getBotToken, InjectAllBots } from 'nestjs-telegraf';
+
+@Injectable()
+export class NotificationsService {
+  constructor(@InjectAllBots() private readonly bots: AllBotsMap) {}
+
+  async send(botName: string, chatId: number, text: string) {
+    const bot = this.bots.get(getBotToken(botName));
+    await bot?.telegram.sendMessage(chatId, text);
+  }
+}
 ```
+
+:::
+
+::: tip Keys of the `Map`
+`bots.get('cat')` returns `undefined`: the keys are injection tokens such as `getBotToken('cat')`.
+:::
+
+A working project with two bots is in the [sample](https://github.com/nksmnf/nestjs-telegraf/tree/main/sample/01-complete-app) folder.
