@@ -4,9 +4,13 @@
 
 ## Prerequisites
 
-- Node.js 20.19+, 22.12+ или 24
+- Node.js 24 (рекомендуется), 22.12+ или 20.19+
 - NestJS 10, 11 или 12
 - токен бота, его выдаёт [@BotFather](https://t.me/BotFather) по команде `/newbot`
+
+::: warning Node.js 26
+На Node.js 26 Telegraf 4.16.3 [зависает при отправке файлов](/ru/extras/troubleshooting#file-upload-never-completes). Если бот отправляет файлы, используйте Node.js 22 или 24.
+:::
 
 ## Установка пакетов {#install-the-packages}
 

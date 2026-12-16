@@ -4,9 +4,13 @@ With `nestjs-telegraf` you write Telegram bots the way you write [NestJS](https:
 
 ## Prerequisites
 
-- Node.js 20.19+, 22.12+ or 24
+- Node.js 24 (recommended), 22.12+ or 20.19+
 - NestJS 10, 11 or 12
 - a bot token, which [@BotFather](https://t.me/BotFather) gives you in reply to `/newbot`
+
+::: warning Node.js 26
+Telegraf 4.16.3 [hangs when uploading files](/extras/troubleshooting#file-upload-never-completes) on Node.js 26. Use Node.js 22 or 24 if your bot sends files.
+:::
 
 ## Install the packages
 

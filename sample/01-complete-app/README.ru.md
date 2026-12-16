@@ -16,7 +16,7 @@
 
 ## Prerequisites
 
-- Node.js 20.19+, 22.12+ или 24.
+- Node.js 24 (рекомендуется), 22.12+ или 20.19+.
 - Два бота, созданные в [@BotFather](https://t.me/BotFather).
 
 ## Запуск

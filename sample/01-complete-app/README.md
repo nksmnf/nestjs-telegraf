@@ -16,7 +16,7 @@ Two bots in one NestJS 12 application. [app.module.ts](src/app.module.ts) connec
 
 ## Prerequisites
 
-- Node.js 20.19+, 22.12+ or 24.
+- Node.js 24 (recommended), 22.12+ or 20.19+.
 - Two bots created with [@BotFather](https://t.me/BotFather).
 
 ## Run

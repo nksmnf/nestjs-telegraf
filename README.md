@@ -26,6 +26,8 @@ This package uses the best of the NodeJS world under the hood. [Telegraf](https:
 * [Telegram](https://t.me/nestjs_telegraf)
 ## Installation
 
+Node.js 24 is recommended: Telegraf 4.16.3 hangs when uploading files on Node.js 26.
+
 ```bash
 $ npm i nestjs-telegraf telegraf
 ```
