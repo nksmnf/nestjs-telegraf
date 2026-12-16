@@ -1,54 +1,91 @@
 # Async configuration
-When you need to pass module options asynchronously instead of statically, use the forRootAsync() method. As with most dynamic modules, Nest provides several techniques to deal with async configuration.
 
-One technique is to use a factory function:
+`forRootAsync()` takes the options from other providers, such as [`ConfigService`](https://docs.nestjs.com/techniques/configuration). Its `useFactory`, `useClass` and `useExisting` return the same [options](/#module-options) that `forRoot()` accepts.
 
-```typescript
-TelegrafModule.forRootAsync({
-  useFactory: () => ({
-    token: 'TELEGRAM_BOT_TOKEN',
-  }),
-});
+## `useFactory`
+
+::: code-group
+
+```typescript [src/app.module.ts]
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TelegrafModule } from 'nestjs-telegraf';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot(),
+    TelegrafModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService) => ({
+        token: configService.getOrThrow<string>('TELEGRAM_BOT_TOKEN'),
+      }),
+      inject: [ConfigService],
+    }),
+  ],
+})
+export class AppModule {}
 ```
 
-Like other [factory providers](https://docs.nestjs.com/fundamentals/custom-providers#factory-providers-usefactory), our factory function can be async and can inject dependencies through inject.
-
-```typescript
-TelegrafModule.forRootAsync({
-  imports: [ConfigModule.forFeature(telegrafModuleConfig)],
-  useFactory: async (configService: ConfigService) => ({
-    token: configService.get<string>('TELEGRAM_BOT_TOKEN'),
-  }),
-  inject: [ConfigService],
-});
+```ini [.env]
+TELEGRAM_BOT_TOKEN=123456:ABC-DEF
 ```
 
-Alternatively, you can configure the TelegrafModule using a class instead of a factory, as shown below:
+:::
 
-```typescript
-TelegrafModule.forRootAsync({
-  useClass: TelegrafConfigService,
-});
-```
+## `useClass`
 
-The construction above instantiates `TelegrafConfigService` inside `TelegrafModule`, using it to create the required options object. Note that in this example, the `TelegrafConfigService` has to implement the `TelegrafOptionsFactory` interface, as shown below. The `TelegrafModule` will call the `createTelegrafOptions()` method on the instantiated object of the supplied class.
+Return the options from a class that implements `TelegrafOptionsFactory`:
 
-```typescript
+::: code-group
+
+```typescript [src/telegraf-config.service.ts]
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { TelegrafModuleOptions, TelegrafOptionsFactory } from 'nestjs-telegraf';
+
 @Injectable()
-class TelegrafConfigService implements TelegrafOptionsFactory {
+export class TelegrafConfigService implements TelegrafOptionsFactory {
+  constructor(private readonly configService: ConfigService) {}
+
   createTelegrafOptions(): TelegrafModuleOptions {
     return {
-      token: 'TELEGRAM_BOT_TOKEN',
+      token: this.configService.getOrThrow<string>('TELEGRAM_BOT_TOKEN'),
     };
   }
 }
 ```
 
-If you want to reuse an existing options provider instead of creating a private copy inside the `TelegrafModule`, use the `useExisting` syntax.
+```typescript [src/app.module.ts]
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { TelegrafModule } from 'nestjs-telegraf';
+import { TelegrafConfigService } from './telegraf-config.service.js';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot(),
+    TelegrafModule.forRootAsync({
+      imports: [ConfigModule],
+      useClass: TelegrafConfigService,
+    }),
+  ],
+})
+export class AppModule {}
+```
+
+:::
+
+## `useExisting`
+
+Such a class can also come from another module:
 
 ```typescript
 TelegrafModule.forRootAsync({
-  imports: [ConfigModule.forFeature(telegrafModuleConfig)],
-  useExisting: ConfigService,
+  imports: [TelegrafConfigModule],
+  useExisting: TelegrafConfigService,
 });
 ```
+
+::: warning Set `botName` outside the factory
+The module needs the name of the bot before the factory runs, so put `botName` next to `useFactory`, `useClass` or `useExisting`. Inside the returned object it has no effect.
+:::

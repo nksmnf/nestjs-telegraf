@@ -6,20 +6,17 @@ import { Context } from '../../interfaces/context.interface';
 export class RandomNumberScene {
   @SceneEnter()
   onSceneEnter(): string {
-    console.log('Enter to scene');
-    return 'Welcome on scene ✋';
+    return 'You are in a scene. Send /random or /leave';
   }
 
   @SceneLeave()
   onSceneLeave(): string {
-    console.log('Leave from scene');
-    return 'Bye Bye 👋';
+    return 'You left the scene';
   }
 
   @Command(['rng', 'random'])
   onRandomCommand(): number {
-    console.log('Use "random" command');
-    return Math.floor(Math.random() * 11);
+    return 1 + Math.floor(Math.random() * 10);
   }
 
   @Command('leave')

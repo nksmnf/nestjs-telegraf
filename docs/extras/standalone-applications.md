@@ -1,21 +1,32 @@
 # Standalone applications
-If you initialized your application with the [Nest CLI](https://docs.nestjs.com/cli/overview), [Express](https://expressjs.com/) framework will be installed by default along with Nest. Nest and NestJS Telegraf does not require Express for work. So if you don't plan to getting bot updates through webhooks, and you don't need a web server, you can remove Express. 
 
-To do this, change the `bootstrap` function in the `main.ts` file of your project on something like that:
-```typescript
+Nest can work without HTTP. [`NestFactory.createApplicationContext()`](https://docs.nestjs.com/standalone-applications) brings up the modules and dependency injection, but creates no HTTP adapter and opens no port.
+
+For a bot on [long polling](/getting-updates#long-polling) that is enough, because it goes to Telegram for updates and has no incoming requests:
+
+::: code-group
+
+```typescript [src/main.ts]
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module.js';
+
 async function bootstrap() {
   const app = await NestFactory.createApplicationContext(AppModule);
+  app.enableShutdownHooks();
 }
 bootstrap();
 ```
 
-This initializes Nest as a **standalone application** (without any network listeners).
+:::
 
-All that remains is to remove unused dependencies:
+With `enableShutdownHooks()` Nest stops the bot on `SIGTERM` and `SIGINT`, but doesn't wait for the handlers that are still running. Telegram sends their updates again after the restart.
+
+Without an HTTP adapter you don't need [Express](https://expressjs.com/) either. [Nest CLI](https://docs.nestjs.com/cli/overview) adds it to every new project, so remove it:
+
 ```bash
 npm un @nestjs/platform-express @types/express
 ```
 
-:::info
-More information about standalone applications located at [Nest documentation](https://docs.nestjs.com/standalone-applications)
-:::
+## Webhooks
+
+Webhooks do need an HTTP server. Either keep `NestFactory.create()` and connect the bot to [Express or Fastify](/getting-updates#webhooks), or stay standalone and use [the server built into Telegraf](/getting-updates#webhooks-without-express).

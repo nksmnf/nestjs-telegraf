@@ -8,6 +8,6 @@ export class TelegrafExceptionFilter implements ExceptionFilter {
     const telegrafHost = TelegrafArgumentsHost.create(host);
     const ctx = telegrafHost.getContext<Context>();
 
-    await ctx.replyWithHTML(`<b>Error</b>: ${exception.message}`);
+    await ctx.reply(`Error: ${exception.message}`);
   }
 }
